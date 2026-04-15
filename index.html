@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="allefh.control: dashboard financeiro pessoal para meta, registros, streak, relatorios e simulador. Funciona offline no navegador." />
+  <meta name="theme-color" content="#0f0f14" />
+  <meta name="color-scheme" content="dark" />
+  <title>allefh.control | Dashboard financeiro pessoal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231a1c23%22%2F%3E%3Cpath%20d%3D%22M8%2024%20L14%208%20h4%20l6%2016%22%20stroke%3D%22%238b5cf6%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1 class="brand"><span class="brand-light">allefh</span><span class="brand-accent">.control</span></h1>
+      <p>Dashboard financeiro pessoal com foco em disciplina e crescimento.</p>
+    </header>
+
+    <section class="card hero-card" id="hero-card">
+      <p class="hero-label">Saldo acumulado</p>
+      <h2 id="dashboard-total" class="hero-value">R$ 0,00</h2>
+      <div class="hero-metrics">
+        <article>
+          <span>Percentual da meta</span>
+          <strong id="dashboard-percent">0%</strong>
+        </article>
+        <article>
+          <span>Falta para meta</span>
+          <strong id="dashboard-remaining">R$ 0,00</strong>
+        </article>
+        <article>
+          <span>Streak atual</span>
+          <strong id="dashboard-streak">0 dias</strong>
+        </article>
+      </div>
+      <div class="streak-badge-wrapper">
+        <p id="streak-badge" class="streak-badge">Sem streak ativo</p>
+      </div>
+      <div class="progress-wrapper hero-progress" aria-label="Barra do progresso da meta">
+        <div id="dashboard-progress-bar" class="progress-bar"></div>
+      </div>
+    </section>
+
+    <section class="card card-form">
+      <h2>Meta Financeira</h2>
+      <form id="goal-form" class="inline-form">
+        <label for="goal-input">Meta (R$)</label>
+        <input id="goal-input" type="number" min="0" step="0.01" placeholder="Ex: 5000.00" required />
+        <button type="submit">Salvar Meta</button>
+      </form>
+    </section>
+
+    <section class="card card-form">
+      <h2>Novo Registro</h2>
+      <form id="entry-form" class="entry-form">
+        <div>
+          <label for="entry-date">Data</label>
+          <input id="entry-date" type="date" required />
+        </div>
+        <div>
+          <label for="entry-value">Valor Guardado (R$)</label>
+          <input id="entry-value" type="number" min="0.01" step="0.01" placeholder="Ex: 50.00" required />
+        </div>
+        <div>
+          <label for="entry-description">Descricao (opcional)</label>
+          <input id="entry-description" type="text" maxlength="120" placeholder="Ex: Sobra do mercado" />
+        </div>
+        <button type="submit">Adicionar Registro</button>
+      </form>
+    </section>
+
+    <section class="card summary-card" id="summary-card">
+      <h2>Resumo</h2>
+      <div class="stats">
+        <article class="stat-tile">
+          <span>Saldo acumulado</span>
+          <strong id="total-saved">R$ 0,00</strong>
+        </article>
+        <article class="stat-tile">
+          <span>Falta para meta</span>
+          <strong id="remaining-value">R$ 0,00</strong>
+        </article>
+        <article class="stat-tile">
+          <span>Progresso</span>
+          <strong id="progress-percent">0%</strong>
+        </article>
+      </div>
+      <div class="progress-wrapper" aria-label="Barra de progresso">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <p id="goal-hit-badge" class="goal-hit-badge">Meta atingida. Continue elevando sua reserva.</p>
+      <p id="smart-plan-text" class="smart-plan-text">Defina uma meta para ver quanto guardar por mes e por semana.</p>
+    </section>
+
+    <section class="card simulator-card">
+      <h2>SIMULADOR</h2>
+      <p class="simulator-subtitle">Este modulo e apenas projecao. Nao altera o saldo real.</p>
+      <div class="sim-tabs">
+        <button type="button" class="sim-tab active" data-sim-mode="basic">Modelo simples</button>
+        <button type="button" class="sim-tab" data-sim-mode="interest">Simular com rendimento</button>
+      </div>
+      <form class="simulator-form" onsubmit="return false;">
+        <label for="weekly-save-input">Quanto voce pretende guardar por semana? (R$)</label>
+        <input id="weekly-save-input" type="number" min="0" step="0.01" placeholder="Ex: 700.00" />
+        <div id="interest-field-wrap" class="interest-field-wrap hidden">
+          <label for="monthly-interest-input">Rendimento mensal (%)</label>
+          <input id="monthly-interest-input" type="number" min="0" step="0.01" placeholder="Ex: 1.2" />
+        </div>
+      </form>
+      <p id="simulator-title" class="simulator-title">Simulacao com R$ 0,00 por semana:</p>
+      <div class="simulator-grid">
+        <article class="sim-tile">
+          <span>Em 1 mes</span>
+          <strong id="sim-month">R$ 0,00</strong>
+        </article>
+        <article class="sim-tile">
+          <span>Em 6 meses</span>
+          <strong id="sim-six-months">R$ 0,00</strong>
+        </article>
+        <article class="sim-tile">
+          <span>Em 1 ano</span>
+          <strong id="sim-year">R$ 0,00</strong>
+        </article>
+      </div>
+      <div class="progress-label-row">
+        <span>Crescimento anual (simulado)</span>
+        <strong id="sim-year-progress-percent">0%</strong>
+      </div>
+      <div class="progress-wrapper" aria-label="Barra de crescimento anual da simulacao">
+        <div id="sim-year-progress-bar" class="progress-bar sim-progress-bar"></div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <h2>Crescimento Mensal do Saldo</h2>
+      <div class="chart-wrap">
+        <svg id="growth-chart" viewBox="0 0 640 220" role="img" aria-label="Grafico de linha de crescimento mensal"></svg>
+        <p id="growth-chart-empty" class="chart-empty">Sem dados suficientes para grafico.</p>
+      </div>
+    </section>
+
+    <section class="card report-card">
+      <h2>Relatorio</h2>
+      <div class="report-grid">
+        <article class="report-tile">
+          <span>Total no mes atual</span>
+          <strong id="report-current-month">R$ 0,00</strong>
+        </article>
+        <article class="report-tile">
+          <span>Melhor mes</span>
+          <strong id="report-best-month">-</strong>
+        </article>
+        <article class="report-tile">
+          <span>Media mensal</span>
+          <strong id="report-average-month">R$ 0,00</strong>
+        </article>
+        <article class="report-tile">
+          <span>Projecao anual (media atual)</span>
+          <strong id="report-annual-projection">R$ 0,00</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="card history-card">
+      <h2>Historico de Registros</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Valor</th>
+              <th>Descricao</th>
+              <th>Acoes</th>
+            </tr>
+          </thead>
+          <tbody id="entries-table-body">
+            <tr>
+              <td colspan="4" class="empty-message">Nenhum registro ainda.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
